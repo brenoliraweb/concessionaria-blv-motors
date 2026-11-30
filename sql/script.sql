@@ -16,7 +16,8 @@ CREATE TABLE funcionarios (
     cargo VARCHAR(10) NOT NULL
       CHECK(cargo IN ('admin', 'vendedor')),
     login VARCHAR(50) UNIQUE NOT NULL,
-    senha_hash TEXT NOT NULL
+    senha_hash TEXT NOT NULL,
+    ativo BOOLEAN NOT NULL DEFAULT TRUE
 );
 
 CREATE TABLE marcas (
@@ -72,3 +73,13 @@ CREATE TABLE vendas (
     FOREIGN KEY (id_veiculo) REFERENCES veiculos(id_veiculo)
       ON DELETE RESTRICT ON UPDATE RESTRICT
 );
+
+-- Evita duplicidade por maiúsculas, minúsculas e espaços nos nomes.
+CREATE UNIQUE INDEX marcas_nome_normalizado_unique
+    ON marcas (lower(btrim(regexp_replace(nome, '[[:space:]]+', ' ', 'g'))));
+
+CREATE UNIQUE INDEX modelos_marca_nome_normalizado_unique
+    ON modelos (id_marca, lower(btrim(regexp_replace(nome, '[[:space:]]+', ' ', 'g'))));
+
+CREATE UNIQUE INDEX funcionarios_login_normalizado_unique
+    ON funcionarios (lower(btrim(login)));

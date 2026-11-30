@@ -13,13 +13,28 @@ python -c "from src.views.funcionarios_views import primeiro_funcionario; primei
 ```
 
 A tabela `funcionarios` precisa existir; a rotina não cria tabelas. O cargo é
-definido como `admin`. A função não verifica se já existem funcionários;
-seu uso é manual na configuração inicial, antes do primeiro login.
+definido como `admin`. A função só permite o cadastro quando não existe nenhum
+funcionário, inclusive inativo. A verificação e a inserção ocorrem na mesma
+transação, com bloqueio da tabela para impedir dois cadastros iniciais simultâneos.
 
-A senha é obrigatória, lida com `input` e armazenada como hash bcrypt com salt.
-O bcrypt utilizado aceita senhas de até 72 bytes em UTF-8. O CPF é validado pelo
-formato de 11 dígitos, sem verificar os dígitos verificadores. Nome, telefone e
-login também são obrigatórios.
+A senha é obrigatória, digitada sem exibição no terminal, confirmada e armazenada
+como hash bcrypt com salt. O limite é de 72 bytes em UTF-8. O CPF é validado pelo
+formato e pelos dígitos verificadores. Nome, telefone e login são obrigatórios.
+
+## Banco de dados
+
+Para criar um banco novo, execute `sql/script.sql`. A aplicação não cria nem
+atualiza tabelas automaticamente. Um banco existente precisa ter a estrutura
+definida nesse script, incluindo o campo `ativo` em funcionários.
+
+O script também define índices únicos para nomes de marcas, nomes de modelos
+dentro da mesma marca e logins. Esses
+índices não diferenciam maiúsculas e minúsculas; nomes também desconsideram
+espaços repetidos. A grafia dos nomes é preservada para exibição. Novos logins
+são gravados em minúsculas e sem espaços internos.
+
+Cadastros antigos com CPF inválido precisam ser corrigidos
+quando forem atualizados. A autenticação não exige redigitar o CPF.
 
 ## Estrutura de pastas
 
@@ -31,7 +46,7 @@ src/
 ├── views/           # telas do terminal (menus, input e print)
 ├── utils/           # funções reaproveitadas por todos
 └── main.py          # inicialização e ciclo de login
-sql/                 # script do banco (apenas referência)
+sql/                 # script de criação do banco
 ```
 
 ### O que cada pasta faz
@@ -50,7 +65,8 @@ main.py → view → service → repository → banco
 
 ### Padrão de nomes
 
-Cada assunto tem um arquivo por pasta com o mesmo prefixo:
+Os arquivos ficam diretamente nas pastas de cada camada, sem subpastas por entidade.
+Cada pasta principal mantém seu `__init__.py`. Os nomes seguem o mesmo prefixo:
 
 - `repositories/clientes_repository.py`
 - `services/clientes_service.py`
@@ -60,16 +76,36 @@ Os menus ficam em `views/`, e o `main.py` inicia o sistema e controla a sessão:
 
 - `auth_views.py`: login; retorna o funcionário autenticado ou `None` ao encerrar.
 - `principal_views.py`: escolhe o painel pelo cargo retornado pela autenticação.
-- `admin_views.py`: painel do administrador, com clientes, funcionários, marcas e modelos.
-- `vendedor_views.py`: cadastro, atualização e busca de cliente por CPF. A consulta
-  de veículos disponíveis e o registro de vendas indicam "Em desenvolvimento".
+- `admin_views.py`: painel com clientes, funcionários, marcas, modelos, veículos e vendas.
+- `vendedor_views.py`: cadastro, atualização e busca de cliente por CPF, registro
+  de vendas e troca da própria senha. A consulta de veículos disponíveis ainda
+  indica "Em desenvolvimento".
 - `clientes_views.py`, `funcionarios_views.py`, `marcas_views.py` e
   `modelos_views.py`: menus e telas de cada cadastro.
 
 Ao escolher **Sair da conta**, o sistema volta ao login. Um cargo desconhecido
 não abre nenhum painel. Opções sem telas continuam indicando
-"Em desenvolvimento". A separação de menus controla a navegação do terminal;
-novas formas de acesso aos serviços precisarão validar as permissões também.
+"Em desenvolvimento". A autenticação fica no serviço de funcionários, e o
+funcionário retornado é passado diretamente aos menus. A separação entre
+administrador e vendedor controla a navegação do terminal. Os serviços cuidam
+das validações e regras do CRUD, sem um serviço separado de sessão ou autorização.
+
+### Regras de funcionários e credenciais
+
+- A alteração de perfil fica apenas na atualização de funcionário e exige
+  confirmação na tela. Não existe uma opção separada de promoção.
+- Não é permitido excluir, desativar ou rebaixar o último administrador ativo.
+  A contagem e a alteração usam uma única transação com bloqueio da tabela.
+- A própria conta não pode ser excluída nem desativada. A alteração do próprio
+  perfil deve ser realizada por outro administrador.
+- Funcionários com vendas vinculadas não podem ser excluídos. O administrador
+  pode desativar o acesso preservando os registros e reativá-lo posteriormente.
+- Alterar login não altera a senha. O administrador pode redefinir a senha de
+  outra conta. Para alterar a própria senha, ambos os perfis devem informar a
+  senha atual e confirmar a nova senha.
+- Não há controle global nem versionamento de sessões. Alterações de perfil ou
+  situação feitas em outro terminal passam a valer no próximo login.
+- A tela de venda utiliza o ID do funcionário que entrou no sistema.
 
 ### Roteiro para leitura do código
 
@@ -81,16 +117,25 @@ novas formas de acesso aos serviços precisarão validar as permissões também.
 5. Consulte `utils/validators.py` para as validações reutilizadas pelos serviços.
 
 As funções possuem descrições curtas de sua responsabilidade. Os repositórios
-mantêm o SQL separado em uma variável `sql` e usam os nomes `conexao` e `cursor`.
+mantêm o SQL separado em uma variável `sql` e usam conexões e cursores em contextos.
 O contexto `with connection_database()` confirma a transação quando a operação
 termina com sucesso e desfaz as alterações quando ocorre uma exceção.
 
 ### Situação da implementação
 
-Clientes, funcionários, marcas e modelos possuem operações de cadastro, consulta,
-atualização e exclusão. Veículos e vendas têm tabelas no SQL, mas seus módulos de
-aplicação ainda não foram implementados. As regras do trabalho estão no documento
-da pasta `docs/`; a presença de uma tabela no SQL não significa que sua tela já exista.
+Clientes, funcionários, marcas, modelos e veículos possuem cadastro, consulta,
+atualização e exclusão. Vendas permite apenas registrar: consulta de histórico,
+alteração e cancelamento não estão implementados. As consultas com `JOIN` de
+modelos e veículos foram preservadas nesta revisão.
+
+As inserções dos repositórios retornam o ID gerado. Atualizações e exclusões
+retornam um booleano; os serviços informam quando o cadastro não existe.
+Buscas individuais usam `buscar_*`, e remoções usam `excluir_*`.
+
+Os telefones aceitam DDD com 10 ou 11 dígitos e DDI 55 opcional. O ano de fabricação
+deve estar entre 1900 e o ano atual. Valores monetários aceitam texto com ponto ou
+vírgula decimal, inteiro ou `Decimal`, com até duas casas decimais e sem separador
+de milhar. IDs devem ser inteiros positivos compatíveis com `INT` do PostgreSQL.
 
 ---
 
@@ -175,7 +220,7 @@ Para rodar o sistema:
 python -m src.main
 ```
 
-Também é possível executar `python src/main.py` na raiz do projeto.
+Também é possível executar `python run.py` na raiz do projeto.
 
 ### 2. Começar uma tarefa
 

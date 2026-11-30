@@ -1,7 +1,7 @@
 import psycopg
 
-from src.services.funcionarios.funcionarios_service import autenticar_funcionario
-from src.utils.terminal import limpar_terminal, pausar_terminal
+from src.services.funcionarios_service import autenticar_funcionario
+from src.utils.terminal import ler_senha, limpar_terminal, pausar_terminal
 
 def auth_menu():
     """
@@ -27,7 +27,7 @@ def auth_menu():
             continue
 
         login = input('\nLogin: ')
-        senha = input('Senha: ')
+        senha = ler_senha()
 
         try:
             funcionario = autenticar_funcionario(login, senha)
