@@ -5,22 +5,11 @@ from src.services.clientes_service import (
     buscar_cliente_por_cpf,
     cadastrar_cliente,
     excluir_cliente,
-    buscar_cliente_por_id,
+    listar_cliente_por_id,
     listar_clientes,
 )
 
 from src.utils.terminal import limpar_terminal, pausar_terminal
-
-def _exibir_cliente(cliente):
-    """
-        Apresenta os dados do cadastro de forma padronizada.
-    """
-
-    print(f"\nID: {cliente['id_cliente']}")
-    print(f"Nome: {cliente['nome']}")
-    print(f"CPF: {cliente['cpf']}")
-    print(f"Telefone: {cliente['telefone']}")
-    print(f"E-mail: {cliente['email'] or 'Não informado'}")
 
 def tela_cadastrar_cliente():
     """
@@ -62,7 +51,11 @@ def tela_listar_clientes():
             return
 
         for cliente in clientes:
-            _exibir_cliente(cliente)
+            print(f"\nID: {cliente['id_cliente']}")
+            print(f"Nome: {cliente['nome']}")
+            print(f"CPF: {cliente['cpf']}")
+            print(f"Telefone: {cliente['telefone']}")
+            print(f"E-mail: {cliente['email'] or 'Não informado'}")
 
     except psycopg.Error:
         print('Não foi possível listar os clientes.')
@@ -77,9 +70,13 @@ def tela_buscar_cliente_por_id():
 
     try:
         id_cliente = input('ID do cliente: ')
-        cliente = buscar_cliente_por_id(id_cliente)
+        cliente = listar_cliente_por_id(id_cliente)
 
-        _exibir_cliente(cliente)
+        print(f"\nID: {cliente['id_cliente']}")
+        print(f"Nome: {cliente['nome']}")
+        print(f"CPF: {cliente['cpf']}")
+        print(f"Telefone: {cliente['telefone']}")
+        print(f"E-mail: {cliente['email'] or 'Não informado'}")
 
     except ValueError as erro:
         print(erro)
@@ -99,7 +96,11 @@ def tela_buscar_cliente_por_cpf():
         cpf = input('CPF do cliente: ')
         cliente = buscar_cliente_por_cpf(cpf)
 
-        _exibir_cliente(cliente)
+        print(f"\nID: {cliente['id_cliente']}")
+        print(f"Nome: {cliente['nome']}")
+        print(f"CPF: {cliente['cpf']}")
+        print(f"Telefone: {cliente['telefone']}")
+        print(f"E-mail: {cliente['email'] or 'Não informado'}")
 
     except ValueError as erro:
         print(erro)
@@ -117,7 +118,7 @@ def tela_atualizar_cliente():
 
     try:
         id_cliente = input('ID do cliente: ')
-        cliente = buscar_cliente_por_id(id_cliente)
+        cliente = listar_cliente_por_id(id_cliente)
 
         nome = cliente['nome']
         cpf = cliente['cpf']
@@ -182,7 +183,7 @@ def tela_excluir_cliente():
 
     try:
         id_cliente = input('ID do cliente: ')
-        cliente = buscar_cliente_por_id(id_cliente)
+        cliente = listar_cliente_por_id(id_cliente)
 
         print(f"\nNome: {cliente['nome']}")
         print(f"CPF: {cliente['cpf']}")

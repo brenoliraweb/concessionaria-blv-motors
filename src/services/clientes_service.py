@@ -6,7 +6,7 @@ from src.repositories.clientes_repository import (
     excluir_cliente as excluir_cliente_repository,
     inserir_cliente,
     listar_clientes as listar_clientes_repository,
-    buscar_cliente_por_id as buscar_cliente_por_id_repository,
+    listar_clientes_por_id as listar_clientes_por_id_repository,
 )
 
 from src.utils.validators import (
@@ -17,9 +17,10 @@ from src.utils.validators import (
     validate_text,
 )
 
-def _validar_dados(nome, cpf, telefone, email):
+def cadastrar_cliente(nome, cpf, telefone, email=None):
     """
-        Valida os dados comuns ao cadastro e à atualização de clientes.
+        Valida os dados do cliente e solicita o cadastro, 
+        tratando CPF ou e-mail duplicados.
     """
 
     nome = validate_text(nome, 250)
@@ -31,18 +32,8 @@ def _validar_dados(nome, cpf, telefone, email):
 
     email = validate_email(email)
 
-    return nome, cpf, telefone, email
-
-def cadastrar_cliente(nome, cpf, telefone, email=None):
-    """
-        Valida os dados do cliente e solicita o cadastro,
-        tratando CPF ou e-mail duplicados.
-    """
-
-    nome, cpf, telefone, email = _validar_dados(nome, cpf, telefone, email)
-
     try:
-        return inserir_cliente(nome, cpf, telefone, email)
+        inserir_cliente(nome, cpf, telefone, email)
 
     except psycopg.errors.UniqueViolation:
         raise ValueError("CPF ou email já cadastrado.")
@@ -54,13 +45,13 @@ def listar_clientes():
 
     return listar_clientes_repository()
 
-def buscar_cliente_por_id(id_cliente):
+def listar_cliente_por_id(id_cliente):
     """
         Valida o ID e retorna o cliente, informando quando não existe.
     """
 
     id_cliente = validate_id(id_cliente)
-    cliente = buscar_cliente_por_id_repository(id_cliente)
+    cliente = listar_clientes_por_id_repository(id_cliente)
 
     if cliente is None:
         raise ValueError('Cliente não encontrado.')
@@ -87,7 +78,14 @@ def atualizar_cliente(id_cliente, nome, cpf, telefone, email=None):
     """
 
     id_cliente = validate_id(id_cliente)
-    nome, cpf, telefone, email = _validar_dados(nome, cpf, telefone, email)
+    nome = validate_text(nome, 250)
+    cpf = validate_cpf(cpf)
+    telefone = validate_phone(telefone)
+
+    if isinstance(email, str):
+        email = email.strip() or None
+
+    email = validate_email(email)
 
     try:
         atualizado = atualizar_cliente_repository(id_cliente, nome, cpf, telefone, email)
@@ -97,8 +95,6 @@ def atualizar_cliente(id_cliente, nome, cpf, telefone, email=None):
 
     if not atualizado:
         raise ValueError('Cliente não encontrado.')
-
-    return atualizado
 
 def excluir_cliente(id_cliente):
     """
@@ -115,5 +111,3 @@ def excluir_cliente(id_cliente):
 
     if not excluido:
         raise ValueError('Cliente não encontrado.')
-
-    return excluido

@@ -1,6 +1,6 @@
 import psycopg
 
-from src.services.clientes_service import buscar_cliente_por_id
+from src.services.clientes_service import listar_cliente_por_id
 from src.services.veiculos_service import buscar_veiculo
 from src.services.vendas_service import registrar_venda
 from src.utils.terminal import limpar_terminal, pausar_terminal
@@ -11,7 +11,7 @@ def tela_registrar_venda(funcionario):
 
     try:
         id_cliente = input('ID do cliente: ')
-        cliente = buscar_cliente_por_id(id_cliente)
+        cliente = listar_cliente_por_id(id_cliente)
         print(f"Cliente: {cliente['nome']}")
 
         id_veiculo = input('ID do veículo: ')

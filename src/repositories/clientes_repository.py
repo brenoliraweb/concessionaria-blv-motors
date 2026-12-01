@@ -8,13 +8,11 @@ def inserir_cliente(nome, cpf, telefone, email):
     sql = """
         INSERT INTO clientes (nome, cpf, telefone, email)
         VALUES (%s, %s, %s, %s)
-        RETURNING id_cliente
     """
 
     with connection_database() as conn:
         with conn.cursor() as cur:
             cur.execute(sql, (nome, cpf, telefone, email))
-            return cur.fetchone()['id_cliente']
 
 def listar_clientes():
     """
@@ -32,7 +30,7 @@ def listar_clientes():
             cur.execute(sql)
             return cur.fetchall()
 
-def buscar_cliente_por_id(id_cliente):
+def listar_clientes_por_id(id_cliente):
     """
         Retorna o cliente do ID informado ou None quando não existe.
     """

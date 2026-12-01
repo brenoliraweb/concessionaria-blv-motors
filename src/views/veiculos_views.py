@@ -11,20 +11,6 @@ from src.services.veiculos_service import (
 from src.utils.terminal import limpar_terminal, pausar_terminal
 
 
-def _exibir_veiculo(veiculo):
-    """
-        Apresenta os dados do cadastro de forma padronizada.
-    """
-
-    print(f"\nID: {veiculo['id_veiculo']}")
-    print(f"Marca: {veiculo['marca']}")
-    print(f"Modelo: {veiculo['modelo']}")
-    print(f"Chassi: {veiculo['chassi']}")
-    print(f"Placa: {veiculo['placa'] or 'Não informada'}")
-    print(f"Ano de fabricação: {veiculo['ano_fabricacao']}")
-    print(f"Cor: {veiculo['cor']}")
-    print(f"Preço anunciado: R$ {veiculo['preco_anunciado']:.2f}")
-
 def tela_cadastrar_veiculo():
     limpar_terminal()
     print('\n--- Cadastrar veículo ---')
@@ -80,7 +66,14 @@ def tela_listar_veiculos():
             return
 
         for veiculo in veiculos:
-            _exibir_veiculo(veiculo)
+            print(f"\nID: {veiculo['id_veiculo']}")
+            print(f"Marca: {veiculo['marca']}")
+            print(f"Modelo: {veiculo['modelo']}")
+            print(f"Chassi: {veiculo['chassi']}")
+            print(f"Placa: {veiculo['placa'] or 'Não informada'}")
+            print(f"Ano de fabricação: {veiculo['ano_fabricacao']}")
+            print(f"Cor: {veiculo['cor']}")
+            print(f"Preço anunciado: R$ {veiculo['preco_anunciado']:.2f}")
 
     except psycopg.Error:
         print('Não foi possível listar os veículos.')
@@ -94,7 +87,14 @@ def tela_atualizar_veiculo():
         id_veiculo = input('ID do veículo: ')
         veiculo = buscar_veiculo(id_veiculo)
 
-        _exibir_veiculo(veiculo)
+        print(f"\nID: {veiculo['id_veiculo']}")
+        print(f"Marca: {veiculo['marca']}")
+        print(f"Modelo: {veiculo['modelo']}")
+        print(f"Chassi: {veiculo['chassi']}")
+        print(f"Placa: {veiculo['placa'] or 'Não informada'}")
+        print(f"Ano de fabricação: {veiculo['ano_fabricacao']}")
+        print(f"Cor: {veiculo['cor']}")
+        print(f"Preço anunciado: R$ {veiculo['preco_anunciado']:.2f}")
 
         print('\nO que deseja atualizar?')
         print('1 - Modelo')
@@ -184,7 +184,14 @@ def tela_buscar_veiculo():
         id_veiculo = input('ID do veículo: ').strip()
         veiculo = buscar_veiculo(id_veiculo)
 
-        _exibir_veiculo(veiculo)
+        print(f"\nID: {veiculo['id_veiculo']}")
+        print(f"Marca: {veiculo['marca']}")
+        print(f"Modelo: {veiculo['modelo']}")
+        print(f"Chassi: {veiculo['chassi']}")
+        print(f"Placa: {veiculo['placa'] or 'Não informada'}")
+        print(f"Ano de fabricação: {veiculo['ano_fabricacao']}")
+        print(f"Cor: {veiculo['cor']}")
+        print(f"Preço anunciado: R$ {veiculo['preco_anunciado']:.2f}")
 
     except ValueError as erro:
         print(erro)

@@ -8,13 +8,12 @@ def inserir_marca(nome):
     sql = """
         INSERT INTO marcas (nome)
         VALUES (%s)
-        RETURNING id_marca
     """
 
     with connection_database() as conn:
         with conn.cursor() as cur:
             cur.execute(sql, (nome,))
-            return cur.fetchone()['id_marca']
+
 
 def listar_marcas():
     """

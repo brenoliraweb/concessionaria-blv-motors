@@ -8,7 +8,6 @@ def inserir_veiculo(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anuncia
             ano_fabricacao, cor, preco_anunciado
         )
         VALUES (%s, %s, %s, %s, %s, %s)
-        RETURNING id_veiculo
     """
     
     with connection_database() as conn:
@@ -17,7 +16,7 @@ def inserir_veiculo(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anuncia
                 sql,
                 (id_modelo, chassi, placa,ano_fabricacao, cor, preco_anunciado)
             )
-            return cur.fetchone()['id_veiculo']
+        conn.commit()
 
 def listar_veiculos():
     sql = """

@@ -1,5 +1,4 @@
 import re
-from datetime import date
 from decimal import Decimal, InvalidOperation
 
 
@@ -151,22 +150,6 @@ def validate_id(value):
         raise ValueError('Informe um ID válido.')
 
     return numero
-
-def validate_year(value):
-    """
-        Exige um ano inteiro entre 1900 e o ano atual.
-    """
-
-    try:
-        value = validate_id(value)
-
-    except ValueError:
-        raise ValueError('Informe um ano válido.') from None
-
-    if not 1900 <= value <= date.today().year:
-        raise ValueError(f'O ano deve estar entre 1900 e {date.today().year}.')
-
-    return value
 
 def validate_money(value):
     """

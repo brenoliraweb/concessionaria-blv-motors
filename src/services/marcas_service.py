@@ -18,7 +18,7 @@ def cadastrar_marca(nome):
     nome = validate_text(nome, 50)
 
     try:
-        return inserir_marca(nome)
+        inserir_marca(nome)
 
     except psycopg.errors.UniqueViolation:
         raise ValueError('Marca já cadastrada.')
@@ -60,8 +60,6 @@ def atualizar_marca(id_marca, nome):
     if not atualizado:
         raise ValueError('Marca não encontrada.')
 
-    return atualizado
-
 def excluir_marca(id_marca):
     """
         Exclui a marca quando não existem modelos vinculados.
@@ -77,5 +75,3 @@ def excluir_marca(id_marca):
 
     if not excluido:
         raise ValueError('Marca não encontrada.')
-
-    return excluido

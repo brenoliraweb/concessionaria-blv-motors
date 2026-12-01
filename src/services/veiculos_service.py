@@ -12,15 +12,21 @@ from src.utils.validators import (
     validate_chassis,
     validate_plate,
     validate_text,
-    validate_money,
-    validate_year,
+    validate_money
 )
 
-def _validar_dados(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado):
-    """
-        Valida os dados comuns ao cadastro e à atualização de veículos.
-    """
+def validate_year(value):
+    try:
+        value = int(value)
+    except (ValueError, TypeError):
+        raise ValueError('Informe um ano válido.')
 
+    if value < 1900:
+        raise ValueError('O ano deve ser igual ou superior a 1900.')
+
+    return value
+
+def cadastrar_veiculo(id_modelo, chassi, placa, ano_fabricacao,cor, preco_anunciado):
     id_modelo = validate_id(id_modelo)
     chassi = validate_chassis(chassi)
     placa = validate_plate(placa)
@@ -28,13 +34,8 @@ def _validar_dados(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciad
     cor = validate_text(cor, 30)
     preco_anunciado = validate_money(preco_anunciado)
 
-    return id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado
-
-def cadastrar_veiculo(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado):
-    dados = _validar_dados(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado)
-
     try:
-        return inserir_veiculo(*dados)
+        inserir_veiculo(id_modelo, chassi, placa,ano_fabricacao, cor, preco_anunciado)
 
     except psycopg.errors.UniqueViolation:
         raise ValueError('Chassi ou placa já cadastrado.')
@@ -54,12 +55,17 @@ def buscar_veiculo(id_veiculo):
 
     return veiculo
 
-def atualizar_veiculo(id_veiculo, id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado):
+def atualizar_veiculo(id_veiculo, id_modelo, chassi, placa,ano_fabricacao, cor, preco_anunciado):
     id_veiculo = validate_id(id_veiculo)
-    dados = _validar_dados(id_modelo, chassi, placa, ano_fabricacao, cor, preco_anunciado)
+    id_modelo = validate_id(id_modelo)
+    chassi = validate_chassis(chassi)
+    placa = validate_plate(placa)
+    ano_fabricacao = validate_year(ano_fabricacao)
+    cor = validate_text(cor, 30)
+    preco_anunciado = validate_money(preco_anunciado)
 
     try:
-        atualizado = atualizar_veiculo_repository(id_veiculo, *dados)
+        atualizado = atualizar_veiculo_repository(id_veiculo, id_modelo, chassi, placa,ano_fabricacao, cor, preco_anunciado)
 
     except psycopg.errors.UniqueViolation:
         raise ValueError('Chassi ou placa já cadastrado.')
@@ -69,8 +75,6 @@ def atualizar_veiculo(id_veiculo, id_modelo, chassi, placa, ano_fabricacao, cor,
 
     if not atualizado:
         raise ValueError('Veículo não encontrado.')
-
-    return atualizado
 
 def excluir_veiculo(id_veiculo):
     id_veiculo = validate_id(id_veiculo)
@@ -85,5 +89,3 @@ def excluir_veiculo(id_veiculo):
 
     if not excluido:
         raise ValueError('Veículo não encontrado.')
-
-    return excluido
