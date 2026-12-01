@@ -1,6 +1,7 @@
 from src.views.funcionarios_views import tela_alterar_minha_senha
 from src.utils.terminal import limpar_terminal, pausar_terminal
 from src.views.vendas_views import tela_registrar_venda
+from src.views.veiculos_views import tela_listar_veiculos_disponiveis
 from src.views.clientes_views import (
     tela_atualizar_cliente,
     tela_buscar_cliente_por_cpf,
@@ -38,7 +39,7 @@ def menu_vendedor(funcionario):
             tela_buscar_cliente_por_cpf()
 
         elif opcao == '4':
-            print('Em desenvolvimento.')
+            tela_listar_veiculos_disponiveis()
 
         elif opcao == '5':
             tela_registrar_venda(funcionario)

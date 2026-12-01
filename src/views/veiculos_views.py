@@ -7,6 +7,7 @@ from src.services.veiculos_service import (
     cadastrar_veiculo,
     excluir_veiculo,
     listar_veiculos,
+    listar_veiculos_disponiveis
 )
 from src.utils.terminal import limpar_terminal, pausar_terminal
 
@@ -199,6 +200,27 @@ def tela_buscar_veiculo():
     except psycopg.Error:
         print('Não foi possível buscar o veículo.')
 
+def tela_listar_veiculos_disponiveis():
+    limpar_terminal()
+    print('\n--- Veículos disponíveis ---')
+
+    try:
+        veiculos = listar_veiculos_disponiveis()
+
+        if not veiculos:
+            print('Nenhum veículo disponível.')
+            return
+
+        for veiculo in veiculos:
+            print(f"\nID: {veiculo['id_veiculo']}")
+            print(f"Marca: {veiculo['marca']}")
+            print(f"Modelo: {veiculo['modelo']}")
+            print(f"Chassi: {veiculo['chassi']}")
+            print(f"Preço anunciado: R$ {veiculo['preco_anunciado']:.2f}")
+
+    except psycopg.Error:
+        print('Não foi possível listar os veículos disponíveis.')
+
 def tela_excluir_veiculo():
     limpar_terminal()
     print('\n--- Excluir veículo ---')
@@ -234,6 +256,7 @@ def menu_veiculos():
         print('3 - Buscar veículo por ID')
         print('4 - Atualizar veículo')
         print('5 - Excluir veículo')
+        print('6 - Consultar veículos disponíveis')
         print('0 - Voltar')
 
         opcao = input('Opção: ').strip()
@@ -252,6 +275,9 @@ def menu_veiculos():
 
         elif opcao == '5':
             tela_excluir_veiculo()
+        
+        elif opcao == '6':
+            tela_listar_veiculos_disponiveis()
 
         elif opcao == '0':
             return

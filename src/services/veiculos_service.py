@@ -5,6 +5,7 @@ from src.repositories.veiculos_repository import (
     listar_veiculos as listar_veiculos_repository,
     buscar_veiculo_por_id,
     atualizar_veiculo as atualizar_veiculo_repository,
+    listar_veiculos_disponiveis as listar_veiculos_disponiveis_repository,
     excluir_veiculo as excluir_veiculo_repository
 )
 from src.utils.validators import (
@@ -54,6 +55,9 @@ def buscar_veiculo(id_veiculo):
         raise ValueError('Veículo não encontrado.')
 
     return veiculo
+
+def listar_veiculos_disponiveis():
+    return listar_veiculos_disponiveis_repository()
 
 def atualizar_veiculo(id_veiculo, id_modelo, chassi, placa,ano_fabricacao, cor, preco_anunciado):
     id_veiculo = validate_id(id_veiculo)
