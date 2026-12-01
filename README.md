@@ -78,14 +78,12 @@ Os menus ficam em `views/`, e o `main.py` inicia o sistema e controla a sessão:
 - `principal_views.py`: escolhe o painel pelo cargo retornado pela autenticação.
 - `admin_views.py`: painel com clientes, funcionários, marcas, modelos, veículos e vendas.
 - `vendedor_views.py`: cadastro, atualização e busca de cliente por CPF, registro
-  de vendas e troca da própria senha. A consulta de veículos disponíveis ainda
-  indica "Em desenvolvimento".
+  de vendas, consulta de veículos disponíveis e troca da própria senha.
 - `clientes_views.py`, `funcionarios_views.py`, `marcas_views.py` e
   `modelos_views.py`: menus e telas de cada cadastro.
 
 Ao escolher **Sair da conta**, o sistema volta ao login. Um cargo desconhecido
-não abre nenhum painel. Opções sem telas continuam indicando
-"Em desenvolvimento". A autenticação fica no serviço de funcionários, e o
+não abre nenhum painel. A autenticação fica no serviço de funcionários, e o
 funcionário retornado é passado diretamente aos menus. A separação entre
 administrador e vendedor controla a navegação do terminal. Os serviços cuidam
 das validações e regras do CRUD, sem um serviço separado de sessão ou autorização.
@@ -124,16 +122,17 @@ termina com sucesso e desfaz as alterações quando ocorre uma exceção.
 ### Situação da implementação
 
 Clientes, funcionários, marcas, modelos e veículos possuem cadastro, consulta,
-atualização e exclusão. Vendas permite apenas registrar: consulta de histórico,
-alteração e cancelamento não estão implementados. As consultas com `JOIN` de
-modelos e veículos foram preservadas nesta revisão.
+atualização e exclusão. O administrador pode registrar, listar, buscar por ID,
+atualizar e excluir vendas. O vendedor pode registrar vendas. Ambos podem
+consultar veículos disponíveis, que são os veículos sem venda vinculada.
+Ao excluir uma venda, o veículo volta a aparecer nessa consulta.
 
-As inserções dos repositórios retornam o ID gerado. Atualizações e exclusões
+As inserções de funcionários e modelos retornam o ID gerado. Atualizações e exclusões
 retornam um booleano; os serviços informam quando o cadastro não existe.
 Buscas individuais usam `buscar_*`, e remoções usam `excluir_*`.
 
 Os telefones aceitam DDD com 10 ou 11 dígitos e DDI 55 opcional. O ano de fabricação
-deve estar entre 1900 e o ano atual. Valores monetários aceitam texto com ponto ou
+deve ser igual ou superior a 1900. Valores monetários aceitam texto com ponto ou
 vírgula decimal, inteiro ou `Decimal`, com até duas casas decimais e sem separador
 de milhar. IDs devem ser inteiros positivos compatíveis com `INT` do PostgreSQL.
 
@@ -186,12 +185,12 @@ Dicas:
 ### 1. Configuração inicial (só na primeira vez)
 
 ```bash
-git clone https://github.com/brenoliraweb/proj-bd-concessionaria.git
+git clone --branch develop https://github.com/brenoliraweb/concessionaria-blv-motors.git
 ```
-Baixa o repositório do GitHub para o seu computador, criando a pasta `proj-bd-concessionaria`.
+Baixa o repositório do GitHub para o seu computador, criando a pasta `concessionaria-blv-motors`.
 
 ```bash
-cd proj-bd-concessionaria
+cd concessionaria-blv-motors
 ```
 Entra na pasta do projeto. Todos os comandos seguintes são rodados daqui.
 
@@ -219,8 +218,6 @@ Para rodar o sistema:
 ```bash
 python -m src.main
 ```
-
-Também é possível executar `python run.py` na raiz do projeto.
 
 ### 2. Começar uma tarefa
 
